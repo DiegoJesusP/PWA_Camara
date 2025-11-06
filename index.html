@@ -14,51 +14,75 @@
       margin: 0;
       padding: 20px;
     }
+
     h1 {
       color: #222;
     }
+
     button {
       background-color: #007bff;
       color: white;
       border: none;
       border-radius: 8px;
       padding: 10px 20px;
-      margin: 10px;
+      margin: 10px 5px;
       font-size: 16px;
       cursor: pointer;
     }
+
     button:disabled {
       background-color: gray;
       cursor: not-allowed;
     }
+
     #cameraContainer {
       display: none;
       margin-top: 20px;
     }
+
     video, canvas {
       border: 2px solid #007bff;
       border-radius: 10px;
       max-width: 100%;
     }
+
+    #gallery {
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      max-height: 60vh;
+    }
+
+    .photo {
+      margin: 10px 0;
+      border: 2px solid #007bff;
+      border-radius: 10px;
+      max-width: 95%;
+    }
   </style>
 </head>
 <body>
-  <h1>📸 Camara PWA</h1>
+  <h1>Camara PWA</h1>
 
-  <button id="openCamera">Abrir Camara</button>
+  <button id="openCamera">Abrir Cámara</button>
+  <button id="switchCamera">Cambiar Cámara</button>
 
   <div id="cameraContainer">
-    <video id="video" autoplay playsinline width="320" height="240"></video><br>
+    <video id="video" autoplay playsinline></video><br>
     <button id="takePhoto">Tomar Foto</button><br>
-    <canvas id="canvas" width="320" height="240"></canvas>
   </div>
+
+  <h2>Galería</h2>
+  <div id="gallery"></div>
 
   <script src="./app.js"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('Service Worker registrado correctamente'))
+        .then(() => console.log('Service Worker registrado'))
         .catch(err => console.error('Error al registrar Service Worker:', err));
     }
   </script>
