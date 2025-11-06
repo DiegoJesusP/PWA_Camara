@@ -4,9 +4,10 @@ const cameraContainer = document.getElementById('cameraContainer');
 const video = document.getElementById('video');
 const takePhotoBtn = document.getElementById('takePhoto');
 const gallery = document.getElementById('gallery');
+const cameraStatus = document.getElementById('cameraStatus');
 
 let stream = null;
-let currentFacingMode = 'environment';
+let currentFacingMode = 'environment'; // por defecto trasera
 let photos = [];
 
 // Cargar fotos guardadas
@@ -14,13 +15,15 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedPhotos = JSON.parse(localStorage.getItem('photos') || '[]');
   photos = savedPhotos;
   renderGallery();
+  updateCameraStatus();
 });
 
+// Abrir cámara
 async function openCamera() {
   try {
     const constraints = {
       video: {
-        facingMode: { exact: currentFacingMode },
+        facingMode: { ideal: currentFacingMode },
         width: { ideal: 1280 },
         height: { ideal: 720 }
       }
@@ -31,14 +34,30 @@ async function openCamera() {
     cameraContainer.style.display = 'block';
     openCameraBtn.textContent = 'Cámara Abierta';
     openCameraBtn.disabled = true;
+    updateCameraStatus();
 
     console.log(`Cámara abierta (${currentFacingMode})`);
   } catch (error) {
-    console.error('Error al acceder a la cámara:', error);
-    alert('No se pudo acceder a la cámara. Verifica los permisos o si el dispositivo tiene esa cámara.');
+    console.warn('No se pudo usar la cámara seleccionada. Intentando con configuración por defecto...');
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+      cameraContainer.style.display = 'block';
+      openCameraBtn.textContent = 'Cámara Abierta';
+      openCameraBtn.disabled = true;
+      currentFacingMode = 'default';
+      updateCameraStatus();
+
+      console.log('Cámara abierta (modo fallback)');
+    } catch (err) {
+      console.error('Error al acceder a la cámara:', err);
+      alert('No se pudo acceder a la cámara. Verifica los permisos o si el dispositivo tiene cámara.');
+    }
   }
 }
 
+// Tomar foto
 function takePhoto() {
   if (!stream) {
     alert('Primero debes abrir la cámara');
@@ -48,7 +67,6 @@ function takePhoto() {
   const track = stream.getVideoTracks()[0];
   const settings = track.getSettings();
   const canvas = document.createElement('canvas');
-
   canvas.width = settings.width;
   canvas.height = settings.height;
 
@@ -57,14 +75,14 @@ function takePhoto() {
 
   const imageDataURL = canvas.toDataURL('image/png');
 
-  // Guardar y renderizar
   photos.unshift(imageDataURL);
   localStorage.setItem('photos', JSON.stringify(photos));
   renderGallery();
 
-  console.log('📸 Foto capturada');
+  console.log('Foto capturada');
 }
 
+// Renderizar galería
 function renderGallery() {
   gallery.innerHTML = '';
   photos.forEach(photo => {
@@ -75,21 +93,22 @@ function renderGallery() {
   });
 }
 
+// Cerrar cámara
 function closeCamera() {
   if (stream) {
     stream.getTracks().forEach(track => track.stop());
     stream = null;
     video.srcObject = null;
-
     cameraContainer.style.display = 'none';
     openCameraBtn.textContent = 'Abrir Cámara';
     openCameraBtn.disabled = false;
+    updateCameraStatus();
 
-    console.log('🔒 Cámara cerrada');
+    console.log('Cámara cerrada');
   }
 }
 
-// (frontal/trasera)
+// Cambiar cámara
 async function switchCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
     alert('Tu dispositivo no soporta el cambio de cámara.');
@@ -111,7 +130,25 @@ async function switchCamera() {
   openCamera();
 }
 
-// 🔒 Cerrar cámara al salir
+// Actualizar estado visible
+function updateCameraStatus() {
+  let label = '';
+  switch (currentFacingMode) {
+    case 'user':
+      label = 'Cámara actual: Frontal';
+      break;
+    case 'environment':
+      label = 'Cámara actual: Trasera';
+      break;
+    case 'default':
+    default:
+      label = 'Cámara actual: Predeterminada del dispositivo';
+      break;
+  }
+  cameraStatus.textContent = label;
+}
+
+// Cerrar cámara al salir
 window.addEventListener('beforeunload', () => closeCamera());
 
 openCameraBtn.addEventListener('click', openCamera);

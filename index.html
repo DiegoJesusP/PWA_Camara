@@ -40,7 +40,7 @@
       margin-top: 20px;
     }
 
-    video, canvas {
+    video {
       border: 2px solid #007bff;
       border-radius: 10px;
       max-width: 100%;
@@ -61,6 +61,12 @@
       border-radius: 10px;
       max-width: 95%;
     }
+
+    #cameraStatus {
+      font-size: 14px;
+      color: #555;
+      margin-top: 5px;
+    }
   </style>
 </head>
 <body>
@@ -68,6 +74,7 @@
 
   <button id="openCamera">Abrir Cámara</button>
   <button id="switchCamera">Cambiar Cámara</button>
+  <div id="cameraStatus">Cámara actual: Desconocida</div>
 
   <div id="cameraContainer">
     <video id="video" autoplay playsinline></video><br>
